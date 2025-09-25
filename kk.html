@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PC & Consumer Tech Trivia</title>
+<style>
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(to right, #0f2027, #203a43, #2c5364);
+        color: #f0f0f0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+    }
+    .container {
+        background: #1e1e1e;
+        padding: 30px 50px;
+        border-radius: 15px;
+        text-align: center;
+        width: 90%;
+        max-width: 700px;
+        box-shadow: 0 0 20px rgba(0,0,0,0.5);
+    }
+    h1 { margin-bottom: 20px; color: #FFD700; }
+    #question { font-size: 20px; margin-bottom: 20px; }
+    .option-btn {
+        display: block;
+        background: #4CAF50;
+        color: white;
+        border: none;
+        padding: 12px 20px;
+        margin: 10px auto;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 16px;
+        width: 80%;
+        transition: background 0.3s;
+    }
+    .option-btn:hover { background: #45a049; }
+    .option-btn.correct { background: #1E90FF; }
+    .option-btn.wrong { background: #FF4500; }
+    .score { font-size: 22px; margin-top: 20px; color: #FFD700; }
+    .streak { font-size: 18px; margin-top: 5px; color: #00FF7F; }
+    .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="container">
+    <h1>PC & Consumer Tech Trivia</h1>
+    <div id="quiz">
+        <p id="question"></p>
+        <div id="options"></div>
+    </div>
+    <p class="score hidden" id="score"></p>
+    <p class="streak hidden" id="streak"></p>
+    <button id="restart" class="hidden option-btn">Restart Quiz</button>
+</div>
+
+<script>
+const questionsData = [
+    {question: "Which company manufactures the Ryzen series of CPUs?", options: ["Intel", "AMD", "NVIDIA", "Qualcomm"], answer: "AMD"},
+    {question: "What does VRAM stand for in graphics cards?", options: ["Virtual Random Access Memory", "Video Random Access Memory", "Volatile RAM", "Verified RAM"], answer: "Video Random Access Memory"},
+    {question: "Which PC component is primarily responsible for processing instructions and performing calculations?", options: ["GPU", "CPU", "RAM", "SSD"], answer: "CPU"},
+    {question: "Which company introduced the first mainstream liquid-cooled CPU for desktop PCs?", options: ["Corsair", "Intel", "ASUS", "Cooler Master"], answer: "Corsair"},
+    {question: "What is the standard connection interface for modern SSDs in high-end gaming PCs?", options: ["SATA", "NVMe M.2", "IDE", "PCI"], answer: "NVMe M.2"},
+    {question: "Which console was the first to use a Blu-ray disc instead of DVDs?", options: ["Xbox 360", "Nintendo Wii", "PlayStation 3", "Xbox One"], answer: "PlayStation 3"},
+    {question: "What is the main difference between DDR4 and DDR5 RAM?", options: ["Physical size", "Voltage and speed", "Number of pins", "Manufacturer"], answer: "Voltage and speed"},
+    {question: "Which PC peripheral is primarily used to input 3D motion into games or applications?", options: ["Mouse", "Joystick", "Trackball", "VR controller"], answer: "VR controller"},
+    {question: "Which Apple product popularized the use of the M1 chip?", options: ["iPhone 12", "MacBook Air", "iPad Pro", "iMac"], answer: "MacBook Air"},
+    {question: "What does HDMI stand for?", options: ["High Definition Multimedia Interface", "High Data Media Input", "Hyper Display Module Interface", "Hardware Display Multimedia Integration"], answer: "High Definition Multimedia Interface"},
+    {question: "Which type of storage is fastest in terms of read/write speeds?", options: ["HDD", "SATA SSD", "NVMe SSD", "Hybrid drive"], answer: "NVMe SSD"},
+    {question: "Which company makes the GeForce line of graphics cards?", options: ["AMD", "NVIDIA", "Intel", "MSI"], answer: "NVIDIA"},
+    {question: "What is the purpose of a PSU in a computer?", options: ["Store data", "Provide power", "Process instructions", "Connect peripherals"], answer: "Provide power"},
+    {question: "Which type of display panel is known for the best color accuracy and viewing angles?", options: ["TN", "IPS", "VA", "OLED"], answer: "IPS"},
+    {question: "Which type of PC cooler is most effective for overclocked CPUs?", options: ["Air cooler", "Liquid cooler", "Passive heatsink", "Stock fan"], answer: "Liquid cooler"},
+    {question: "What was the first consumer-level CPU to reach 1 GHz?", options: ["Intel Pentium II", "AMD Athlon", "Intel Pentium III", "AMD K6-2"], answer: "AMD Athlon"},
+    {question: "Which company produces the 'ROG' line of gaming motherboards and laptops?", options: ["MSI", "ASUS", "Gigabyte", "EVGA"], answer: "ASUS"},
+    {question: "Which peripheral is required for 3D printing?", options: ["Thermal paste", "Extruder", "SSD", "PSU"], answer: "Extruder"},
+    {question: "Which wireless technology is primarily used for connecting mice, keyboards, and headphones to PCs?", options: ["NFC", "Bluetooth", "Wi-Fi", "Zigbee"], answer: "Bluetooth"},
+    {question: "Which console introduced the concept of 'backward compatibility' with previous-generation games?", options: ["PlayStation 2", "Xbox One", "PlayStation 3", "Nintendo Switch"], answer: "Xbox One"}
+];
+
+let questions = [];
+let currentQuestion = 0;
+let score = 0;
+let streak = 0;
+
+const questionEl = document.getElementById('question');
+const optionsEl = document.getElementById('options');
+const scoreEl = document.getElementById('score');
+const streakEl = document.getElementById('streak');
+const restartBtn = document.getElementById('restart');
+
+function shuffleArray(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+    }
+}
+
+function startQuiz() {
+    // Make a copy of questionsData and shuffle it
+    questions = JSON.parse(JSON.stringify(questionsData));
+    shuffleArray(questions);
+    currentQuestion = 0;
+    score = 0;
+    streak = 0;
+    scoreEl.classList.add('hidden');
+    streakEl.classList.add('hidden');
+    restartBtn.classList.add('hidden');
+    showQuestion();
+}
+
+function showQuestion() {
+    optionsEl.innerHTML = '';
+    if (currentQuestion >= questions.length) {
+        questionEl.textContent = "🎉 Quiz Finished!";
+        scoreEl.textContent = `Score: ${score}`;
+        streakEl.textContent = `Max Streak: ${streak}`;
+        scoreEl.classList.remove('hidden');
+        streakEl.classList.remove('hidden');
+        restartBtn.classList.remove('hidden');
+        return;
+    }
+
+    const q = questions[currentQuestion];
+    questionEl.textContent = q.question;
+
+    // Shuffle answer options
+    const shuffledOptions = [...q.options];
+    shuffleArray(shuffledOptions);
+
+    shuffledOptions.forEach(option => {
+        const btn = document.createElement('button');
+        btn.textContent = option;
+        btn.className = 'option-btn';
+        btn.onclick = () => selectAnswer(btn, option === q.answer);
+        optionsEl.appendChild(btn);
+    });
+}
+
+function selectAnswer(button, isCorrect) {
+    if (isCorrect) {
+        button.classList.add('correct');
+        score += 10;
+        streak++;
+    } else {
+        button.classList.add('wrong');
+        Array.from(optionsEl.children).forEach(btn => {
+            if (btn.textContent === questions[currentQuestion].answer) btn.classList.add('correct');
+        });
+        score = Math.max(0, score - 5);
+        streak = 0;
+    }
+    scoreEl.textContent = `Score: ${score}`;
+    streakEl.textContent = `Current Streak: ${streak}`;
+    scoreEl.classList.remove('hidden');
+    streakEl.classList.remove('hidden');
+    Array.from(optionsEl.children).forEach(btn => btn.disabled = true);
+    setTimeout(() => {
+        currentQuestion++;
+        showQuestion();
+    }, 1000);
+}
+
+restartBtn.addEventListener('click', startQuiz);
+startQuiz();
+</script>
+</body>
+</html>
